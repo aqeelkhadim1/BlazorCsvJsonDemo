@@ -1,0 +1,55 @@
+@page "/csv-to-json"
+@inject HttpClient Http
+
+<h3>📊 CSV → JSON Data Viewer</h3>
+
+@if (records == null)
+{
+    <p><em>Loading data...</em></p>
+}
+else if (records.Count == 0)
+{
+    <p><em>No records found.</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                @foreach (var key in records[0].Keys)
+                {
+                    <th>@key</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in records)
+            {
+                <tr>
+                    @foreach (var val in record.Values)
+                    {
+                        <td>@val</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Dictionary<string, string>>? records;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Fetch JSON from our minimal API
+            records = await Http.GetFromJsonAsync<List<Dictionary<string, string>>>("api/csv-to-json");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error fetching data: {ex.Message}");
+            records = new List<Dictionary<string, string>>();
+        }
+    }
+}
